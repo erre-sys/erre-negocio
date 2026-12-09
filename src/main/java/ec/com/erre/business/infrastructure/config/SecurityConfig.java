@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -18,7 +19,8 @@ import org.springframework.security.web.SecurityFilterChain;
  * on: Spring skips it for requests carrying a bearer token and keeps protecting any request that
  * could rely on cookies. Error dispatches are permitted so an error keeps its original status
  * instead of being turned into a 401 while rendering it. Swagger UI and the contract file are open
- * only when Swagger UI is enabled (dev profile).
+ * only when Swagger UI is enabled (dev profile). CORS only for the brand, for the login of Keycloak
+ * ({@link CorsConfig}).
  */
 @Configuration
 @EnableMethodSecurity
@@ -44,6 +46,7 @@ class SecurityConfig {
                                 .permitAll()
                                 .anyRequest()
                                 .authenticated())
+                .cors(Customizer.withDefaults())
                 .oauth2ResourceServer(server ->
                         server.jwt(jwt ->
                                 jwt.jwtAuthenticationConverter(

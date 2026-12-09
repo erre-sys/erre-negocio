@@ -1,6 +1,6 @@
 # erre-negocio
 
-Microservicio **negocio** de erre: los datos de cada negocio. Por ahora, su **marca**: nombre y colores que muestran la app y el login (ADR 0032). `GET /brand` es pública; solo el ADMIN la cambia con `PUT /brand`. Contrato: [`openapi/business-api.yaml`](src/main/resources/openapi/business-api.yaml). Ruta pública: `/api/v1/negocio`.
+Microservicio **negocio** de erre: los datos de cada negocio. Por ahora, su **marca**: nombre y colores que muestran la app y el login (ADR 0032). `GET /brand` es pública; solo el ADMIN la cambia con `PUT /brand`. El login de Keycloak la lee desde otro origen: los orígenes permitidos van en `BRAND_LOGIN_ORIGINS` (separados por coma). Contrato: [`openapi/business-api.yaml`](src/main/resources/openapi/business-api.yaml). Ruta pública: `/api/v1/negocio`.
 
 ## Requisitos
 - **Java 25**: el archivo `.java-version` lo fija con jenv.
