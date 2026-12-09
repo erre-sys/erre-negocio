@@ -1,15 +1,10 @@
 package ec.com.erre.business.infrastructure.in.rest;
 
-/** Limits from the contract, shared by the request validations. */
+/** Formats from the contract, shared by the request validations. */
 final class ApiPatterns {
 
-    /** {@code Size}: default and maximum page size. */
-    static final int PAGE_SIZE_DEFAULT = 20;
-
-    static final int PAGE_SIZE_MAX = 100;
-
-    /** Something other than spaces. */
-    static final String NOT_BLANK = ".*\\S.*";
+    /** {@code Color}: {@code #rrggbb}, upper or lower case. */
+    static final String COLOR = "#[0-9a-fA-F]{6}";
 
     private ApiPatterns() {}
 }
