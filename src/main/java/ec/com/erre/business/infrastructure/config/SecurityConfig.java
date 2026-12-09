@@ -5,16 +5,18 @@ import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Health is open for Kubernetes; everything else requires a Keycloak token (realm erre), whose
- * realm roles become permissions checked per operation ({@code @PreAuthorize}). Stateless API. CSRF
- * stays on: Spring skips it for requests carrying a bearer token and keeps protecting any request
- * that could rely on cookies. Error dispatches are permitted so an error keeps its original status
+ * Health is open for Kubernetes, and reading the brand is open because the login shows it before
+ * anyone signs in (ADR 0032). Everything else requires a Keycloak token (realm erre), whose realm
+ * roles become permissions checked per operation ({@code @PreAuthorize}). Stateless API. CSRF stays
+ * on: Spring skips it for requests carrying a bearer token and keeps protecting any request that
+ * could rely on cookies. Error dispatches are permitted so an error keeps its original status
  * instead of being turned into a 401 while rendering it. Swagger UI and the contract file are open
  * only when Swagger UI is enabled (dev profile).
  */
@@ -37,6 +39,8 @@ class SecurityConfig {
                         requests.dispatcherTypeMatchers(DispatcherType.ERROR)
                                 .permitAll()
                                 .requestMatchers("/actuator/health/**", "/actuator/info")
+                                .permitAll()
+                                .requestMatchers(HttpMethod.GET, "/brand")
                                 .permitAll()
                                 .anyRequest()
                                 .authenticated())

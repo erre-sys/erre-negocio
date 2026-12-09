@@ -1,7 +1,6 @@
 package ec.com.erre.business.infrastructure.security;
 
-import static ec.com.erre.business.infrastructure.security.Permissions.NOTES_CREATE;
-import static ec.com.erre.business.infrastructure.security.Permissions.NOTES_READ;
+import static ec.com.erre.business.infrastructure.security.Permissions.BRAND_UPDATE;
 import static java.util.stream.Collectors.toSet;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -35,23 +34,17 @@ class KeycloakRealmRoleConverterTest {
     }
 
     @Test
-    void adminGetsEveryPermission() {
+    void onlyTheAdminChangesTheBrand() {
         assertThat(authorities(tokenWithRoles("ADMIN")))
-                .containsExactlyInAnyOrder("ROLE_ADMIN", NOTES_READ, NOTES_CREATE);
-    }
-
-    @Test
-    void cashierAndSellerCanOnlyRead() {
-        assertThat(authorities(tokenWithRoles("CAJERO")))
-                .containsExactlyInAnyOrder("ROLE_CAJERO", NOTES_READ);
-        assertThat(authorities(tokenWithRoles("VENDEDOR")))
-                .containsExactlyInAnyOrder("ROLE_VENDEDOR", NOTES_READ);
+                .containsExactlyInAnyOrder("ROLE_ADMIN", BRAND_UPDATE);
+        assertThat(authorities(tokenWithRoles("CAJERO"))).containsExactly("ROLE_CAJERO");
+        assertThat(authorities(tokenWithRoles("VENDEDOR"))).containsExactly("ROLE_VENDEDOR");
     }
 
     @Test
     void permissionsOfSeveralRolesAreCombined() {
         assertThat(authorities(tokenWithRoles("CAJERO", "ADMIN")))
-                .containsExactlyInAnyOrder("ROLE_CAJERO", "ROLE_ADMIN", NOTES_READ, NOTES_CREATE);
+                .containsExactlyInAnyOrder("ROLE_CAJERO", "ROLE_ADMIN", BRAND_UPDATE);
     }
 
     @Test

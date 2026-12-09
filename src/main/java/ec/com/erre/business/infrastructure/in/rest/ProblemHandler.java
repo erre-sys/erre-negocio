@@ -1,11 +1,13 @@
 package ec.com.erre.business.infrastructure.in.rest;
 
-import ec.com.erre.business.domain.NoteNotFoundException;
+import ec.com.erre.business.domain.BrandColor;
+import ec.com.erre.business.domain.UnreadableColorException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import org.springframework.context.MessageSource;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.core.MethodParameter;
@@ -48,9 +50,32 @@ class ProblemHandler extends ResponseEntityExceptionHandler {
         this.messages = messages;
     }
 
-    @ExceptionHandler(NoteNotFoundException.class)
-    ResponseEntity<Object> noteNotFound(NoteNotFoundException ex, WebRequest request) {
-        return problem(HttpStatus.NOT_FOUND, ErrorCode.NOTE_NOT_FOUND, request);
+    /** Field names of the brand colors in the contract. */
+    private static final Map<BrandColor, String> COLOR_FIELDS =
+            Map.of(
+                    BrandColor.PRIMARY, "primaryColor",
+                    BrandColor.SECONDARY, "secondaryColor",
+                    BrandColor.TERTIARY, "tertiaryColor");
+
+    /** A brand color too light for white text: one error per color, with its contrast. */
+    @ExceptionHandler(UnreadableColorException.class)
+    ResponseEntity<Object> unreadableColor(UnreadableColorException ex, WebRequest request) {
+        var response = problem(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, request);
+        var errors =
+                ex.colors().entrySet().stream()
+                        .sorted(Map.Entry.comparingByKey())
+                        .map(entry ->
+                                new FieldMessage(
+                                        COLOR_FIELDS.get(entry.getKey()),
+                                        text(
+                                                "color.unreadable",
+                                                String.format(
+                                                        SPANISH,
+                                                        "%.1f",
+                                                        entry.getValue().contrastWithWhite()))))
+                        .toList();
+        ((ProblemDetail) response.getBody()).setProperty("errors", errors);
+        return response;
     }
 
     /** The token is valid but lacks the permission of the operation ({@code @PreAuthorize}). */
