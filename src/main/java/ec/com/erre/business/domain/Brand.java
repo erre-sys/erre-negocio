@@ -7,9 +7,11 @@ package ec.com.erre.business.domain;
  * @param primary required
  * @param secondary optional
  * @param tertiary optional
+ * @param logo optional; the file lives in the object storage
  * @param audit who created and changed it; null for the default brand or one not stored yet
  */
-public record Brand(String name, Color primary, Color secondary, Color tertiary, Audit audit) {
+public record Brand(
+        String name, Color primary, Color secondary, Color tertiary, Logo logo, Audit audit) {
 
     public static final int NAME_MAX = 60;
 
@@ -32,9 +34,14 @@ public record Brand(String name, Color primary, Color secondary, Color tertiary,
         }
     }
 
-    /** A brand not stored yet, so it has no audit. */
+    /** A brand not stored yet and without logo, so it has no audit. */
     public Brand(String name, Color primary, Color secondary, Color tertiary) {
-        this(name, primary, secondary, tertiary, null);
+        this(name, primary, secondary, tertiary, null, null);
+    }
+
+    /** The same brand with another logo (null to remove it), to be stored. */
+    public Brand withLogo(Logo newLogo) {
+        return new Brand(name, primary, secondary, tertiary, newLogo, null);
     }
 
     public Color color(BrandColor which) {
