@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ec.com.erre.business.domain.Brand;
 import ec.com.erre.business.domain.Color;
+import ec.com.erre.business.domain.ImageType;
+import ec.com.erre.business.domain.Logo;
 import ec.com.erre.business.domain.port.BrandRepository;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -73,5 +75,18 @@ class BrandRepositoryTest {
         assertThat(changed.audit().updatedBy()).isEqualTo("admin2");
         assertThat(changed.audit().updatedAt()).isNotNull();
         assertThat(repository.find()).contains(changed);
+    }
+
+    @Test
+    void keepsWhichLogoTheBrandHas() {
+        var logo = new Logo("0123456789abcdef", ImageType.WEBP);
+
+        repository.save(new Brand("Al Vacío", DARK_RED, null, null).withLogo(logo));
+
+        assertThat(repository.find())
+                .hasValueSatisfying(brand -> assertThat(brand.logo()).isEqualTo(logo));
+        repository.save(repository.find().orElseThrow().withLogo(null));
+        assertThat(repository.find())
+                .hasValueSatisfying(brand -> assertThat(brand.logo()).isNull());
     }
 }

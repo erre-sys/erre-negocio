@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import ec.com.erre.business.domain.Brand;
 import ec.com.erre.business.domain.BrandColor;
 import ec.com.erre.business.domain.Color;
+import ec.com.erre.business.domain.InvalidLogoException;
+import ec.com.erre.business.domain.LogoNotFoundException;
 import ec.com.erre.business.domain.UnreadableColorException;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +19,10 @@ class BrandServiceTest {
     private static final Color LIGHT_TEAL = new Color("#14b8a6");
 
     private final InMemoryBrandRepository repository = new InMemoryBrandRepository();
-    private final BrandService service = new BrandService(repository);
+    private final InMemoryLogoStorage logos = new InMemoryLogoStorage();
+    private final BrandService service = new BrandService(repository, logos);
+
+    private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n', 7};
 
     @Test
     void untilTheAdminSetsItTheBrandIsTheOneOfErre() {
@@ -57,5 +62,56 @@ class BrandServiceTest {
                                         .containsEntry(BrandColor.PRIMARY, LIGHT_YELLOW)
                                         .containsEntry(BrandColor.TERTIARY, LIGHT_TEAL));
         assertThat(service.get()).isEqualTo(Brand.DEFAULT);
+    }
+
+    @Test
+    void theLogoGoesWithTheBrandOfErreUntilTheAdminSetsTheirs() {
+        var brand = service.changeLogo(PNG);
+
+        assertThat(brand.name()).isEqualTo("erre");
+        assertThat(brand.logo().version()).hasSize(16);
+        assertThat(service.logo().content()).isEqualTo(PNG);
+    }
+
+    @Test
+    void changingTheColorsKeepsTheLogo() {
+        var version = service.changeLogo(PNG).logo().version();
+
+        service.update(new BrandChanges("Al Vacío", DARK_RED, null, null));
+
+        assertThat(service.get().logo().version()).isEqualTo(version);
+    }
+
+    @Test
+    void aWrongFileStoresNothing() {
+        assertThatThrownBy(() -> service.changeLogo(new byte[] {1, 2, 3}))
+                .isInstanceOf(InvalidLogoException.class);
+        assertThat(logos.load()).isEmpty();
+        assertThat(service.get().logo()).isNull();
+    }
+
+    @Test
+    void theLogoCanBeRemoved() {
+        service.changeLogo(PNG);
+
+        var brand = service.removeLogo();
+
+        assertThat(brand.logo()).isNull();
+        assertThat(logos.load()).isEmpty();
+        assertThatThrownBy(service::logo).isInstanceOf(LogoNotFoundException.class);
+    }
+
+    @Test
+    void removingALogoThatIsNotThereChangesNothing() {
+        assertThat(service.removeLogo()).isEqualTo(Brand.DEFAULT);
+        assertThat(repository.find()).isEmpty();
+    }
+
+    @Test
+    void aLogoMissingFromTheStorageIsNotFound() {
+        service.changeLogo(PNG);
+        logos.delete();
+
+        assertThatThrownBy(service::logo).isInstanceOf(LogoNotFoundException.class);
     }
 }

@@ -1,6 +1,8 @@
 package ec.com.erre.business.infrastructure.in.rest;
 
 import ec.com.erre.business.domain.BrandColor;
+import ec.com.erre.business.domain.InvalidLogoException;
+import ec.com.erre.business.domain.LogoNotFoundException;
 import ec.com.erre.business.domain.UnreadableColorException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
@@ -56,6 +58,20 @@ class ProblemHandler extends ResponseEntityExceptionHandler {
                     BrandColor.PRIMARY, "primaryColor",
                     BrandColor.SECONDARY, "secondaryColor",
                     BrandColor.TERTIARY, "tertiaryColor");
+
+    /** The file is empty, too large or not a PNG, JPEG or WebP; the detail says which. */
+    @ExceptionHandler(InvalidLogoException.class)
+    ResponseEntity<Object> invalidLogo(InvalidLogoException ex, WebRequest request) {
+        var response = problem(HttpStatus.BAD_REQUEST, ErrorCode.INVALID_LOGO, request);
+        ((ProblemDetail) response.getBody())
+                .setDetail(text("logo." + ex.reason().name().toLowerCase(Locale.ROOT)));
+        return response;
+    }
+
+    @ExceptionHandler(LogoNotFoundException.class)
+    ResponseEntity<Object> logoNotFound(LogoNotFoundException ex, WebRequest request) {
+        return problem(HttpStatus.NOT_FOUND, ErrorCode.LOGO_NOT_FOUND, request);
+    }
 
     /** A brand color too light for white text: one error per color, with its contrast. */
     @ExceptionHandler(UnreadableColorException.class)

@@ -7,6 +7,8 @@ package ec.com.erre.business.infrastructure.in.rest;
  */
 enum ErrorCode {
     VALIDATION_FAILED,
+    INVALID_LOGO,
+    LOGO_NOT_FOUND,
     FORBIDDEN,
     UNSUPPORTED_MEDIA_TYPE
 }
