@@ -3,9 +3,13 @@ package ec.com.erre.business.infrastructure.out.persistence;
 import ec.com.erre.business.domain.Audit;
 import ec.com.erre.business.domain.Brand;
 import ec.com.erre.business.domain.Color;
+import ec.com.erre.business.domain.ImageType;
+import ec.com.erre.business.domain.Logo;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
@@ -47,6 +51,14 @@ class BrandEntity implements Persistable<Short> {
     @Column(name = "tertiary_color", length = 7)
     private String tertiaryColor;
 
+    // The file of the logo lives in the object storage (ADR 0034); here, which one it is
+    @Column(name = "logo_version", length = 16)
+    private String logoVersion;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "logo_type", length = 10)
+    private ImageType logoType;
+
     // Who and when, filled in by Spring Data auditing from the user in the token (ADR 0029: UTC).
     @CreatedBy
     @Column(name = "created_by", nullable = false, length = 100, updatable = false)
@@ -75,6 +87,8 @@ class BrandEntity implements Persistable<Short> {
         primaryColor = brand.primary().hex();
         secondaryColor = hex(brand.secondary());
         tertiaryColor = hex(brand.tertiary());
+        logoVersion = brand.logo() == null ? null : brand.logo().version();
+        logoType = brand.logo() == null ? null : brand.logo().type();
     }
 
     Brand toDomain() {
@@ -83,6 +97,7 @@ class BrandEntity implements Persistable<Short> {
                 new Color(primaryColor),
                 color(secondaryColor),
                 color(tertiaryColor),
+                logoVersion == null ? null : new Logo(logoVersion, logoType),
                 new Audit(createdBy, createdAt, updatedBy, updatedAt));
     }
 

@@ -42,7 +42,7 @@ class SecurityConfig {
                                 .permitAll()
                                 .requestMatchers("/actuator/health/**", "/actuator/info")
                                 .permitAll()
-                                .requestMatchers(HttpMethod.GET, "/brand")
+                                .requestMatchers(HttpMethod.GET, "/brand", "/brand/logo")
                                 .permitAll()
                                 .anyRequest()
                                 .authenticated())
