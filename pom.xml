@@ -30,7 +30,7 @@
 		<sonar.organization>erre-sys</sonar.organization>
 		<sonar.projectKey>erre-sys_erre-negocio</sonar.projectKey>
 		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
-		<awssdk.version>2.60.1</awssdk.version>
+		<awssdk.version>2.60.4</awssdk.version>
 	</properties>
 	<dependencies>
 		<dependency>
